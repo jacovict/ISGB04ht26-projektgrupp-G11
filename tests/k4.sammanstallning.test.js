@@ -1,5 +1,6 @@
 // Tester för K4 Månadssammanställning (AK4.1–AK4.4) och beställarbeslut 3 och 4,
-// testfall T19–T23 och T32 i docs/testprotokoll.docx.
+// testfall T19–T23 och T32 i docs/testprotokoll.docx (ändrade i ÄB1).
+// Resultatet läses som { rader, fasta, rorliga } (design.md 1.8 avsnitt 4 och 5, ÄB1 b–c).
 // Raderna jämförs som objekt { kategori, budget, utfall, avvikelse, andel }. "–" är tankstreck (U+2013)
 // och andel är text med en decimal, decimalkomma och vanligt mellanslag (U+0020) före "%".
 //
@@ -19,12 +20,12 @@ const { manadssammanstallning } = sammanstallningModul;
 
 const STRECK = '–';
 
-// Direktivets facit för räkneexemplet i 2026-11 (AK4.1).
+// Direktivets facit för räkneexemplet i 2026-11 (AK4.1), sorterat enligt ÄB1 (AK10.b).
 const FACIT = [
   { kategori: 'Mat', budget: 3000, utfall: 3300, avvikelse: 300, andel: '110,0 %' },
-  { kategori: 'Hälsa', budget: STRECK, utfall: 300, avvikelse: 300, andel: STRECK },
   { kategori: 'Boende', budget: 6500, utfall: 6500, avvikelse: 0, andel: '100,0 %' },
   { kategori: 'Nöje', budget: 500, utfall: 0, avvikelse: -500, andel: '0,0 %' },
+  { kategori: 'Hälsa', budget: STRECK, utfall: 300, avvikelse: 300, andel: STRECK },
 ];
 
 // Skapar ett konto av kontotypen typ via singletonen Kontotyper (K3).
@@ -62,7 +63,7 @@ function byggRakneexemplet() {
 
 // Raden för kategorin i sammanställningen för manad.
 function radFor(hushall, manad, kategori) {
-  const rad = manadssammanstallning(hushall, manad).find((r) => r.kategori === kategori);
+  const rad = manadssammanstallning(hushall, manad).rader.find((r) => r.kategori === kategori);
   assert.ok(rad, `raden ${kategori} saknas i sammanställningen för ${manad}`);
   return rad;
 }
@@ -70,17 +71,21 @@ function radFor(hushall, manad, kategori) {
 test('AK4.1 T19: räkneexemplet ger facit', () => {
   const hushall = byggRakneexemplet();
 
-  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-11'), FACIT);
+  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-11'), {
+    rader: FACIT,
+    fasta: 0,
+    rorliga: 10100,
+  });
 });
 
 test('AK4.2 T20: tom månad ger tom lista', () => {
   const hushall = byggRakneexemplet();
 
-  let rader;
+  let resultat;
   assert.doesNotThrow(() => {
-    rader = manadssammanstallning(hushall, '2026-12');
+    resultat = manadssammanstallning(hushall, '2026-12');
   });
-  assert.deepStrictEqual(rader, []);
+  assert.deepStrictEqual(resultat, { rader: [], fasta: 0, rorliga: 0 });
 });
 
 test('AK4.3 T21: lika avvikelse och utfall sorteras svenskt', () => {
@@ -91,7 +96,7 @@ test('AK4.3 T21: lika avvikelse och utfall sorteras svenskt', () => {
   hushall.registreraTransaktion('Kort', '2026-12-05', 'Åkeri', -400, 'Test');
   hushall.registreraTransaktion('Kort', '2026-12-05', 'Bio', -400, 'Test');
 
-  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-12'), [
+  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-12').rader, [
     { kategori: 'Bio', budget: STRECK, utfall: 400, avvikelse: 400, andel: STRECK },
     { kategori: 'Åkeri', budget: STRECK, utfall: 400, avvikelse: 400, andel: STRECK },
     { kategori: 'Ärenden', budget: STRECK, utfall: 400, avvikelse: 400, andel: STRECK },
@@ -105,7 +110,7 @@ test('AK4.4 T22: överföring och planerad påverkar inte', () => {
   hushall.registreraTransaktion('Spar', '2026-12-02', 'Överföring', 1000, 'Från lönekontot');
   hushall.skapaBudgetpost('Hälsa', '2026-12', 600);
 
-  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-12'), []);
+  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-12'), { rader: [], fasta: 0, rorliga: 0 });
 });
 
 test('Beslut3 T23: ändrad transaktion räknas om', () => {
@@ -130,7 +135,7 @@ test('Beslut4 T32: kategorier med olika skiftläge blir en rad', () => {
   hushall.registreraTransaktion('Lön', '2026-12-03', 'Mat', -200, 'Test');
   hushall.skapaBudgetpost('MAT', '2026-12', 500).aktiveraBudgetpost();
 
-  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-12'), [
+  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-12').rader, [
     { kategori: 'Mat', budget: 500, utfall: 300, avvikelse: -200, andel: '60,0 %' },
   ]);
 });
