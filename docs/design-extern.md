@@ -1,10 +1,10 @@
 # Extern designspecifikation – Hushållsbudgeten (G11)
 
-Version 1.5, ⟨2026-11-26⟩. Lab 2 del C, uppdaterad i Lab 3 (designrunda 5). Framtagen av designer-AI (Claude) på uppdrag från TPL; granskad och godkänd av produktägaren ⟨2026-11-26, PO⟩. Underlag för K6 (AK6.4).
+Version 1.6, ⟨2026-12-03⟩. Lab 2 del C, uppdaterad i Lab 3 (designrunda 6, ÄB1). Framtagen av designer-AI (Claude) på uppdrag från TPL; granskad och godkänd av produktägaren 2026-12-03, PO. Underlag för K6 (AK6.4).
 
 > **PO:s svar på designerns frågor F1–F7 (2026-11-22) är inarbetade:** samma fil används alltid (utom räkneexemplet, se 3.14 och avsnitt 7) (F1). Servern håller reda på osparade ändringar (F2). Kontotypernas regler visas bara i felmeddelanden (F3). Servern ger kategorierna (F4). Belopp skrivs med bara siffror och ett eventuellt minustecken, utan mellanslag (F5). Menyn är den fasta sidomenyn, och kassören stannar i vyn efter ett fel (F6). Ett nytt ingående saldo som ger ett otillåtet saldo nekas (F7).
 >
-> Stämmer med design.md version 1.7.
+> Stämmer med design.md version 1.8.
 
 ## 1. Gränssnittstyp och målgrupp
 
@@ -92,15 +92,15 @@ Tabellen har en rad per operation. Varje vy är skissad i text i 3.0–3.15 neda
 | Lägg till konto | 3.1 *Lägg till konto*: formulär + befintliga konton | Kontonamn, kontotyp (lista från `GET /kontotyper`), ingående saldo | Kvittens; kontot syns i listan | E-K1, E-K2, E-K3, E-K4, E-K5 |
 | Ändra konto | 3.2 *Ändra konto*: välj konto, nuvarande värden förifyllda | Konto, nytt kontonamn, nytt ingående saldo (kontotypen kan inte ändras) | Kvittens med nya värden och saldo | E-K6, E-K1, E-K2, E-K4, E-K8 |
 | Ta bort konto | 3.3 *Ta bort konto*: välj konto, visa antal transaktioner, bekräftelse | Konto | Kvittens; kontot försvinner ur listan | E-K6, E-K7 |
-| Registrera transaktion | 3.4 *Registrera transaktion*: formulär + kontots typ och saldo | Konto, datum, belopp, kategori, beskrivning | Kvittens med kontots nya saldo | **E-K6, E-T1, E-T3 (AK6.2)**, E-T2, E-T4, E-KAT, E-T6 |
-| Ändra transaktion | 3.5 *Ändra transaktion*: kontots transaktioner, vald transaktion förifylld | Konto, nr, datum, belopp, kategori, beskrivning | Kvittens med kontots nya saldo | E-K6, E-T7, E-T1, E-T2, E-T3, E-T4, E-KAT, E-T6 |
-| Visa ett kontos transaktioner och saldo | 3.6 *Visa konto*: kontouppgifter + transaktionstabell | Konto | Namn, kontotyp, ingående saldo, saldo; transaktioner (nr, datum, belopp, kategori, beskrivning) | E-K6 |
+| Registrera transaktion | 3.4 *Registrera transaktion*: formulär + kontots typ och saldo | Konto, datum, belopp, kategori, beskrivning, kostnadstyp (fast eller rörlig, rörlig förvald) | Kvittens med kontots nya saldo | **E-K6, E-T1, E-T3 (AK6.2)**, E-T2, E-T4, E-KAT, E-T6, E-K9, E-T8 |
+| Ändra transaktion | 3.5 *Ändra transaktion*: kontots transaktioner, vald transaktion förifylld | Konto, nr, datum, belopp, kategori, beskrivning, kostnadstyp | Kvittens med kontots nya saldo | E-K6, E-T7, E-T1, E-T2, E-T3, E-T4, E-KAT, E-T6, E-K9, E-T8 |
+| Visa ett kontos transaktioner och saldo | 3.6 *Visa konto*: kontouppgifter + transaktionstabell | Konto | Namn, kontotyp, ingående saldo, saldo; transaktioner (nr, datum, belopp, kategori, beskrivning, kostnadstyp) | E-K6 |
 | Hantera budgetpost – skapa | 3.7 *Skapa budgetpost*: formulär + alla budgetposter | Kategori, månad, belopp | Kvittens; posten syns med status Planerad | E-KAT, E-M1, E-B2, E-B3, E-B4 |
 | Hantera budgetpost – aktivera | 3.8 *Aktivera budgetpost*: välj post, statusövergång visas | Kategori, månad | Kvittens; status Aktiv | E-KAT, E-M1, E-B5, E-B6 |
 | Hantera budgetpost – avsluta | 3.9 *Avsluta budgetpost*: välj post, bekräftelse | Kategori, månad | Kvittens; status Avslutad | E-KAT, E-M1, E-B5, E-B7 |
 | Ändra budgetpost (belopp) | 3.10 *Ändra budgetpost*: välj post, nytt belopp | Kategori, månad, nytt belopp | Kvittens med nytt belopp | E-KAT, E-M1, E-B5, E-B2, E-B3, E-B8 |
 | Beräkna ränta | 3.11 *Beräkna ränta*: välj konto och månad | Konto, månad | Kvittens med räntetransaktionen, eller besked att räntan blev 0 kr | E-K6, E-M1, E-R1 |
-| Visa månadssammanställning | 3.12 *Månadssammanställning*: välj månad, tabell + förklaring | Månad | Rader: plac, kategori, budget, utfall, avvikelse, andel (i serverns ordning) | E-M1 |
+| Visa månadssammanställning | 3.12 *Månadssammanställning*: välj månad, tabell + förklaring | Månad | Rader: plac, kategori, budget, utfall, avvikelse, andel (i serverns ordning); summaraderna Fasta utgifter och Rörliga utgifter | E-M1 |
 | Spara | 3.13 *Spara*: knapp, programmets fil visas | – (alltid samma fil) | Kvittens; "Osparade ändringar" försvinner ur statusraden | E-F4 |
 | Öppna | 3.14 *Öppna*: två knappar, [Öppna] (programmets fil data/hushall.txt) och [Öppna räkneexemplet] (data/hushallExempel.txt), bekräftelse om osparat | – (två val: [Öppna] eller [Öppna räkneexemplet]; inget filnamn) | Kvittens; startvyn visar filens konton | E-F2, E-F3 (AK5.2–5.4) |
 | Avsluta | 3.15 *Avsluta*: bekräftelse om osparat, slutvy | – | Slutvy | E-S1 |
@@ -129,6 +129,10 @@ Lägg upp ett nytt konto. Namnet måste vara unikt.
 
   Kontonamn       [____________]       Ett namn som inget annat konto har.
   Kontotyp        [Lönekonto      v]
+                  | Lönekonto      |
+                  | Sparkonto      |
+                  | Kreditkort     |
+                  | Buffertkonto   |
   Ingående saldo  [____________] kr    Hela kronor, t.ex. 12000 eller -500.
 
   [Lägg till konto]  [Avbryt]
@@ -137,7 +141,8 @@ Lägg upp ett nytt konto. Namnet måste vara unikt.
                                        | Spar (Sparkonto)
                                        | Kort (Kreditkort)
 ```
-- Kontotyp är en rullista med typerna från `GET /kontotyper`, i den ordning servern ger dem. Ingen typ är hårdkodad i Webbvy (AK3.3).
+- Kontotyp är en rullista med typerna från `GET /kontotyper`, i den ordning servern ger dem: Lönekonto, Sparkonto, Kreditkort och Buffertkonto. Ingen typ är hårdkodad i Webbvy (AK3.3).
+- Kontotypernas regler (t.ex. Buffertkontots högst två uttag per kalendermånad) visas inte i vyn, bara i felmeddelandena (F3).
 
 ### 3.2 Ändra konto
 
@@ -184,6 +189,9 @@ Registrera en insättning eller en utgift på ett konto.
   Belopp       [____________] kr  Positivt = insättning, negativt = utgift. T.ex. -1200.
   Kategori     [____________]   (förslag: befintliga kategorier)
   Beskrivning  [____________]   Valfri text, t.ex. Storhandling.
+  Kostnadstyp  [rörlig   v]     Fast för t.ex. hyra, rörlig för t.ex. mat. Förvalt: rörlig.
+               | fast     |
+               | rörlig   |
 
   [Registrera transaktion]  [Avbryt]
                                   | Valt konto
@@ -197,6 +205,7 @@ Registrera en insättning eller en utgift på ett konto.
 ```
 - Konto och Datum är fria textfält (inte rullista eller datumväljare) så att servern får kontrollera dem och felen i AK6.2 visas med servervalideringens text.
 - Efter lyckad registrering töms Datum, Belopp, Kategori och Beskrivning; Konto behålls, så att flera transaktioner på samma konto kan registreras i följd.
+- Kostnadstyp är en rullista med valen fast och rörlig; rörlig är förvald och väljs igen efter lyckad registrering. Webbvy skickar det valda värdet oförändrat som `kostnadstyp`. Servern prövar värdet; ett ogiltigt värde (E-T8) kan inte väljas i Webbvy, på samma sätt som kontotypen i 3.1 (E-K3).
 
 ### 3.5 Ändra transaktion
 
@@ -206,11 +215,11 @@ Registrera en insättning eller en utgift på ett konto.
 
   Konto  [Lön_________]   (förslag: Lön, Spar, Kort)
 
-  Nr  Datum       Belopp      Kategori    Beskrivning
-  1   2026-11-01  +25 000 kr  Inkomst     Månadsavgifter   [Välj]
-  2   2026-11-03   −6 500 kr  Boende      Hyra             [Välj]
-  3   2026-11-05   −3 000 kr  Överföring  Till sparkontot  [Välj]
-  4   2026-11-22   −2 300 kr  Mat         Veckohandling    [Välj]
+  Nr  Datum       Belopp      Kategori    Beskrivning      Kostnadstyp
+  1   2026-11-01  +25 000 kr  Inkomst     Månadsavgifter   rörlig       [Välj]
+  2   2026-11-03   −6 500 kr  Boende      Hyra             rörlig       [Välj]
+  3   2026-11-05   −3 000 kr  Överföring  Till sparkontot  rörlig       [Välj]
+  4   2026-11-22   −2 300 kr  Mat         Veckohandling    rörlig       [Välj]
 
   -- Vald transaktion --
   Nr           [2___]
@@ -218,11 +227,16 @@ Registrera en insättning eller en utgift på ett konto.
   Belopp       [-6500_______] kr  Positivt = insättning, negativt = utgift.
   Kategori     [Boende______]
   Beskrivning  [Hyra________]
+  Kostnadstyp  [rörlig             v]  Fast för t.ex. hyra, rörlig för t.ex. mat.
+               | (behåll nuvarande) |
+               | fast               |
+               | rörlig             |
 
   [Spara ändringen]  [Avbryt]
                                   | Saldo: 25 200 kr
 ```
-- [Välj] fyller i fälten med transaktionens nuvarande värden. Nr kan också skrivas in direkt. Kontot kan inte bytas på en transaktion.
+- [Välj] fyller i fälten med transaktionens nuvarande värden, även Kostnadstyp (fast eller rörlig, som servern ger den). Nr kan också skrivas in direkt. Kontot kan inte bytas på en transaktion.
+- Kostnadstyp är en rullista med valen (behåll nuvarande), fast och rörlig. Förvalt är (behåll nuvarande), som skickas utan `kostnadstyp`, så att transaktionens nuvarande kostnadstyp behålls (design.md avsnitt 3). [Välj] väljer transaktionens värde, fast eller rörlig, som då skickas som `kostnadstyp`. Skrivs Nr in direkt står rullistan kvar på (behåll nuvarande).
 - Nr är transaktionens position i kontots lista, räknat från 1 (design.md).
 
 ### 3.6 Visa konto (visa ett kontos transaktioner och saldo)
@@ -237,10 +251,10 @@ Ett kontos transaktioner och saldo.
   Ingående saldo  0 kr
   Saldo          −1 300 kr
 
-  Nr  Datum       Belopp     Kategori  Beskrivning
-  1   2026-11-08  −1 200 kr  Mat       Storhandling     [Ändra]
-  2   2026-11-20    +200 kr  Mat       Retur av varor   [Ändra]
-  3   2026-11-30    −300 kr  Hälsa     Apotek           [Ändra]
+  Nr  Datum       Belopp     Kategori  Beskrivning      Kostnadstyp
+  1   2026-11-08  −1 200 kr  Mat       Storhandling     rörlig       [Ändra]
+  2   2026-11-20    +200 kr  Mat       Retur av varor   rörlig       [Ändra]
+  3   2026-11-30    −300 kr  Hälsa     Apotek           rörlig       [Ändra]
 
   [Registrera transaktion på kontot]  [Beräkna ränta]
 ```
@@ -351,19 +365,27 @@ Utfall mot budget per kategori för en månad.
   Sammanställning för 2026-11
   Plac  Kategori  Budget    Utfall    Avvikelse  Andel
   1     Mat       3 000 kr  3 300 kr  +300       110,0 %
-  2     Hälsa     –           300 kr  +300       –
-  3     Boende    6 500 kr  6 500 kr  0          100,0 %
-  4     Nöje        500 kr      0 kr  −500       0,0 %
+  2     Boende    6 500 kr  6 500 kr  0          100,0 %
+  3     Nöje        500 kr      0 kr  −500       0,0 %
+  4     Hälsa     –           300 kr  +300       –
+
+  Fasta utgifter                  0 kr
+  Rörliga utgifter          10 100 kr
 
   Utfall = utgifter minus återbetalningar i kategorin under månaden.
   Avvikelse = utfall − budget. Ett positivt tal betyder att budgeten är överskriden.
   Andel = utfall delat med budget, i procent.
   Bara budgetposter med status Aktiv eller Avslutad räknas som budget.
   Inkomster och transaktioner i kategorin Överföring redovisas inte.
+  Kategorier med en budget över 0 kr kommer först, med högst andel överst;
+  sist kommer kategorier utan budget eller med budget 0 kr, med störst utfall överst.
+  Fasta och rörliga utgifter är utgifter minus återbetalningar med respektive
+  kostnadstyp under månaden, i kategorierna i tabellen.
 ```
-- Raderna visas i den ordning servern ger dem. Plac är radens nummer i listan.
+- Raderna visas i den ordning servern ger dem (`rader` i svaret från `GET /sammanstallning`). Plac är radens nummer i listan. Webbvy sorterar inget.
+- Summaraderna "Fasta utgifter" och "Rörliga utgifter" visas under tabellen, med beloppen `fasta` och `rorliga` från servern i beloppsformatet i avsnitt 1. De har ingen Plac och räknas inte ut av Webbvy. Exemplet: fasta 0 kr och rörliga 10 100 kr, eftersom alla transaktioner i räkneexemplet är rörliga.
 - Formatering: servern levererar andel som text med decimalkomma (`110,0 %` eller `–`) och avvikelse som heltal (t.ex. `300`, `-500`). Webbvy visar andel oförändrad och skriver avvikelse med plustecken när den är positiv och med tusentalsavgränsare (`+300`, `0`, `−500`). Budget och utfall visas med beloppsformatet i avsnitt 1.
-- Tom sammanställning: T-SAMM-TOM visas i stället för tabellen (AK4.2); det är inget fel.
+- Tom sammanställning (`rader` är tom): T-SAMM-TOM visas i stället för tabellen (AK4.2), och summaraderna visas inte; det är inget fel.
 
 ### 3.13 Spara
 
@@ -445,15 +467,15 @@ Alla texter ordagrant. `{…}` är platshållare som fylls i med värden. Belopp
 | 3.1 | Lägg till konto | Lägg upp ett nytt konto. Namnet måste vara unikt. | Kontonamn (Ett namn som inget annat konto har.) · Kontotyp · Ingående saldo (Hela kronor, t.ex. 12000 eller -500.) · Panel: Befintliga konton | Lägg till konto · Avbryt |
 | 3.2 | Ändra konto | Byt namn eller ingående saldo på ett konto. Kontotypen kan inte ändras. | Konto · Nuvarande uppgifter · Kontotyp · Saldo · Nytt kontonamn · Nytt ingående saldo (Hela kronor.) | Spara ändringen · Avbryt |
 | 3.3 | Ta bort konto | Bara ett konto utan transaktioner kan tas bort. | Konto · Kontotyp · Saldo · Transaktioner | Ta bort konto · Avbryt |
-| 3.4 | Registrera transaktion | Registrera en insättning eller en utgift på ett konto. | Konto · Datum (T.ex. 2026-11-08.) · Belopp (Positivt = insättning, negativt = utgift. T.ex. -1200.) · Kategori · Beskrivning (Valfri text, t.ex. Storhandling.) · Panel: Valt konto | Registrera transaktion · Avbryt |
-| 3.5 | Ändra transaktion | Ändra en registrerad transaktion. Samma regler gäller som vid registrering. | Konto · Kolumner: Nr · Datum · Belopp · Kategori · Beskrivning · Vald transaktion · Nr · Datum · Belopp (Positivt = insättning, negativt = utgift.) · Kategori · Beskrivning | Välj · Spara ändringen · Avbryt |
-| 3.6 | Visa konto | Ett kontos transaktioner och saldo. | Konto · Ingående saldo · Saldo · Kolumner: Nr · Datum · Belopp · Kategori · Beskrivning | Visa · Ändra · Registrera transaktion på kontot · Beräkna ränta |
+| 3.4 | Registrera transaktion | Registrera en insättning eller en utgift på ett konto. | Konto · Datum (T.ex. 2026-11-08.) · Belopp (Positivt = insättning, negativt = utgift. T.ex. -1200.) · Kategori · Beskrivning (Valfri text, t.ex. Storhandling.) · Kostnadstyp (Fast för t.ex. hyra, rörlig för t.ex. mat. Förvalt: rörlig.), val: fast · rörlig · Panel: Valt konto | Registrera transaktion · Avbryt |
+| 3.5 | Ändra transaktion | Ändra en registrerad transaktion. Samma regler gäller som vid registrering. | Konto · Kolumner: Nr · Datum · Belopp · Kategori · Beskrivning · Kostnadstyp · Vald transaktion · Nr · Datum · Belopp (Positivt = insättning, negativt = utgift.) · Kategori · Beskrivning · Kostnadstyp (Fast för t.ex. hyra, rörlig för t.ex. mat.), val: (behåll nuvarande) · fast · rörlig; förvalt: (behåll nuvarande) | Välj · Spara ändringen · Avbryt |
+| 3.6 | Visa konto | Ett kontos transaktioner och saldo. | Konto · Ingående saldo · Saldo · Kolumner: Nr · Datum · Belopp · Kategori · Beskrivning · Kostnadstyp | Visa · Ändra · Registrera transaktion på kontot · Beräkna ränta |
 | 3.7 | Skapa budgetpost | Planera en utgift för en kategori och en månad. | Kategori · Månad (T.ex. 2026-11.) · Belopp (Planerad utgift i hela kronor, 0 eller mer.) · Info: En ny budgetpost får status Planerad. Den räknas i månadssammanställningen först när den har aktiverats. · Tabell: Budgetposter, kolumner Kategori · Månad · Belopp · Status | Skapa budgetpost · Avbryt · radknappar Aktivera · Avsluta · Ändra belopp |
 | 3.8 | Aktivera budgetpost | Planerad → Aktiv. En aktiv budgetpost jämförs med utfallet i månadssammanställningen. | Kategori · Månad · Vald budgetpost: {kategori} {månad}, {belopp}, status {status} | Aktivera budgetpost · Avbryt |
 | 3.9 | Avsluta budgetpost | Aktiv → Avslutad. Avslutad är ett sluttillstånd: budgetposten kan inte aktiveras igen och beloppet kan inte ändras. | Kategori · Månad · Vald budgetpost: … | Avsluta budgetpost · Avbryt |
 | 3.10 | Ändra budgetpost | Ändra beloppet på en budgetpost med status Planerad eller Aktiv. | Kategori · Månad · Vald budgetpost: … · Nytt belopp (Hela kronor, 0 eller mer.) | Spara ändringen · Avbryt |
 | 3.11 | Beräkna ränta | Bokför ränta för en månad. Räntan räknas på månadens lägsta saldo enligt kontotypen och bokförs som en transaktion i kategorin Ränta på månadens sista dag. Räntan kan bokföras en gång per konto och månad. | Konto · Månad (T.ex. 2026-11.) · Panel: Valt konto | Beräkna ränta · Avbryt |
-| 3.12 | Månadssammanställning | Utfall mot budget per kategori för en månad. | Månad · Tabellrubrik: Sammanställning för {månad} · Kolumner: Plac · Kategori · Budget · Utfall · Avvikelse · Andel · Förklaring: se T-SAMM-FORKLARING | Visa sammanställning |
+| 3.12 | Månadssammanställning | Utfall mot budget per kategori för en månad. | Månad · Tabellrubrik: Sammanställning för {månad} · Kolumner: Plac · Kategori · Budget · Utfall · Avvikelse · Andel · Summarader: Fasta utgifter · Rörliga utgifter · Förklaring: se T-SAMM-FORKLARING | Visa sammanställning |
 | 3.13 | Spara | Spara alla konton, transaktioner och budgetposter till en fil. | Fil {filnamn} (Filen skrivs över med programmets data.) | Spara · Avbryt |
 | 3.14 | Öppna | Läs in konton, transaktioner och budgetposter från en fil. Allt som finns i programmet nu ersätts av filens innehåll. Om filen har fel ändras ingenting. | Fil {filnamn} · Hjälptext vid Öppna räkneexemplet (se T-EXEMPEL) | Öppna · Öppna räkneexemplet · Avbryt |
 | 3.15 | Avsluta | Stäng programmet. | – | Avsluta programmet · Avbryt |
@@ -461,7 +483,7 @@ Alla texter ordagrant. `{…}` är platshållare som fylls i med värden. Belopp
 
 | Id | Text |
 | --- | --- |
-| T-SAMM-FORKLARING | Utfall = utgifter minus återbetalningar i kategorin under månaden. Avvikelse = utfall − budget. Ett positivt tal betyder att budgeten är överskriden. Andel = utfall delat med budget, i procent. Bara budgetposter med status Aktiv eller Avslutad räknas som budget. Inkomster och transaktioner i kategorin Överföring redovisas inte. |
+| T-SAMM-FORKLARING | Utfall = utgifter minus återbetalningar i kategorin under månaden. Avvikelse = utfall − budget. Ett positivt tal betyder att budgeten är överskriden. Andel = utfall delat med budget, i procent. Bara budgetposter med status Aktiv eller Avslutad räknas som budget. Inkomster och transaktioner i kategorin Överföring redovisas inte. Kategorier med en budget över 0 kr kommer först, med högst andel överst; sist kommer kategorier utan budget eller med budget 0 kr, med störst utfall överst. Fasta och rörliga utgifter är utgifter minus återbetalningar med respektive kostnadstyp under månaden, i kategorierna i tabellen. |
 | T-START-TOM | Det finns inga konton än. Välj Lägg till konto i menyn, eller Öppna för att läsa in en sparad fil eller räkneexemplet. |
 | T-KONTO-TOMT | Kontot har inga transaktioner än. |
 | T-BUDGET-TOM | Det finns inga budgetposter än. |
@@ -478,8 +500,8 @@ Alla texter ordagrant. `{…}` är platshållare som fylls i med värden. Belopp
 | Lägg till konto | Kontot "{namn}" ({kontotyp}) är tillagt med ingående saldo {ingående saldo}. |
 | Ändra konto | Kontot "{namn}" är ändrat. Ingående saldo: {ingående saldo}. Saldo: {saldo}. |
 | Ta bort konto | Kontot "{namn}" är borttaget. |
-| Registrera transaktion | Transaktionen är registrerad på kontot "{konto}": {belopp}, {kategori}, {datum}. Nytt saldo: {saldo}. |
-| Ändra transaktion | Transaktion nr {nr} på kontot "{konto}" är ändrad. Nytt saldo: {saldo}. |
+| Registrera transaktion | Transaktionen är registrerad på kontot "{konto}": {belopp}, {kategori}, {kostnadstyp}, {datum}. Nytt saldo: {saldo}. |
+| Ändra transaktion | Transaktion nr {nr} på kontot "{konto}" är ändrad. Kostnadstyp: {kostnadstyp}. Nytt saldo: {saldo}. |
 | Skapa budgetpost | Budgetposten {kategori} {månad} är skapad med beloppet {belopp} och status Planerad. |
 | Aktivera budgetpost | Budgetposten {kategori} {månad} är aktiverad. Status: Aktiv. |
 | Avsluta budgetpost | Budgetposten {kategori} {månad} är avslutad. Status: Avslutad. |
@@ -516,6 +538,7 @@ Felmeddelandena skapas av servern (model/ och storage/) som `meddelande` i `{ fe
 | E-K6 | Kontot finns inte | SaknasFel | Kontot "{namn}" finns inte. Välj ett av förslagen, eller lägg först till kontot med Lägg till konto. | **AK6.2**, AK2.1 |
 | E-K7 | Kontot har transaktioner | RegelFel | Kontot "{namn}" kan inte tas bort eftersom det har {antal} transaktioner. Bara ett konto utan transaktioner kan tas bort. | AK2.2 |
 | E-K8 | Nytt ingående saldo ger otillåtet saldo | RegelFel | Det nya ingående saldot skulle ge kontot "{namn}" saldot {saldo}, vilket inte är tillåtet för kontotypen {typ}. Ange ett högre ingående saldo. | K3 |
+| E-K9 | Tredje uttaget (negativt belopp) i samma kalendermånad på ett Buffertkonto, även när en ändrad transaktion skulle bli det tredje | RegelFel | Transaktionen nekas: den skulle bli det tredje uttaget på kontot "{konto}" i {månad}. Kontotypen Buffertkonto tillåter högst två uttag (negativa belopp) per kalendermånad. Ange ett datum i en annan månad, eller gör uttaget från ett annat konto. | K10, AK10.a |
 | E-T1 | Belopp 0 | ValideringsFel | Beloppet får inte vara 0. Skriv ett positivt belopp för en insättning eller ett negativt för en utgift, till exempel -1200. | **AK6.2**, AK1.3 |
 | E-T2 | Belopp är inte ett heltal eller saknas | ValideringsFel | Beloppet "{värde}" är inte ett belopp i hela kronor. Skriv bara siffror utan mellanslag, med minustecken för en utgift, till exempel -1200. | K1 |
 | E-T3 | Datum i fel format | ValideringsFel | Datumet "{värde}" har fel format. Skriv datumet som ÅÅÅÅ-MM-DD, till exempel 2026-11-08. | **AK6.2**, K1 |
@@ -523,6 +546,7 @@ Felmeddelandena skapas av servern (model/ och storage/) som `meddelande` i `{ fe
 | E-KAT | Kategori tom | ValideringsFel | Kategorin saknas. Skriv en kategori, till exempel Mat. | K1 |
 | E-T6 | Saldot blir otillåtet för kontotypen | RegelFel | Transaktionen nekas: saldot på kontot "{konto}" skulle bli {nytt saldo}, vilket inte är tillåtet för kontotypen {typ}. Saldot är nu {saldo}. Ändra beloppet eller välj ett annat konto. | K3, AK3.1 |
 | E-T7 | Transaktionsnumret finns inte | SaknasFel | Kontot "{konto}" har ingen transaktion med nummer {nr}. Välj en transaktion i listan. | K1 |
+| E-T8 | Kostnadstypen är inte fast eller rörlig | ValideringsFel | Kostnadstypen "{värde}" finns inte. Välj fast eller rörlig. | K10 |
 | E-M1 | Månad i fel format | ValideringsFel | Månaden "{värde}" har fel format. Skriv månaden som ÅÅÅÅ-MM, till exempel 2026-11. | K1 |
 | E-B2 | Budgetbelopp negativt | ValideringsFel | Budgetbeloppet får inte vara negativt. Skriv ett belopp i hela kronor som är 0 eller större. | AK1.3 |
 | E-B3 | Budgetbelopp är inte ett heltal eller saknas | ValideringsFel | Budgetbeloppet "{värde}" är inte ett belopp i hela kronor. Skriv bara siffror utan mellanslag, till exempel 3000. | K1 |
@@ -563,7 +587,7 @@ Programmet fortsätter efter varje fel och menyn går att använda (avsnitt 2).
 | --- | --- |
 | Ångra / avbryta utan skada | Varje formulär har **Avbryt** (och Esc), som går till startvyn utan att skicka något. Inget ändras förrän kassören trycker på primärknappen, och radknappar ändrar aldrig data direkt utan öppnar bara en vy. Ett fel ändrar ingenting och inmatningen finns kvar, så den kan rättas i stället för att skrivas om. Det som inte går att ångra i programmet har en bekräftelse där Avbryt är förvalt: Ta bort konto, Avsluta budgetpost (sluttillstånd), och **Öppna** och **Avsluta** när servern säger att det finns osparade ändringar. Statusraden visar då "Osparade ändringar", och det tillståndet hålls av servern (`GET /status`), så det försvinner inte om sidan laddas om, så kassören ser risken innan den uppstår. Öppna med trasig fil lämnar datan orörd (K5), och felmeddelandet säger det. Ändra transaktion och Ändra budgetpost gör det möjligt att rätta en felregistrering i stället för att lägga till en motpost. |
 | Inget "mänskligt RAM" – visa det användaren behöver minnas | Startvyn visar alla konton med kontotyp och saldo. Kontofälten visar befintliga konton som förslag, och vyer där ett konto väljs visar kontots typ och saldo i hjälppanelen. Kategorifälten visar befintliga kategorier som förslag (från `GET /kategorier`). Alla budgetvyer visar alla budgetposter med status samt statusövergångarna "Planerad → Aktiv → Avslutad" och vad som är tillåtet (T-STATUS). Ändra-vyerna fyller i nuvarande värden. Formatkrav står bredvid fälten med exempel ur räkneexemplet (2026-11-08, 2026-11, -1200). Sammanställningen förklarar utfall, avvikelse och andel under tabellen. Statusraden visar programmets fil. Konto- och datumfälten är ändå fria textfält, så att testgruppen kan prova felinmatningarna i AK6.2. |
-| Inlärning – samma mönster överallt | Varje vy har samma ordning: rubrik → ingress som säger vad vyn gör → fält med ledtext till vänster och hjälptext till höger → primärknapp följd av Avbryt → resultat. Primärknappen heter som operationen (Registrera transaktion, Skapa budgetpost), och alla ändringar sparas med "Spara ändringen". Ett lyckat anrop ger alltid en grön ruta "Klart – …", ett fel alltid en röd ruta "Fel – …" på samma plats överst. Felmeddelanden har alltid formen *vad som var fel* + *vad du kan göra*. Radknappar öppnar alltid en vy med förifyllda fält. Kontotyperna behandlas lika (K3): samma vyer, knappar och listor för Lönekonto, Sparkonto och Kreditkort, och en ny kontotyp syns automatiskt via `GET /kontotyper`. |
+| Inlärning – samma mönster överallt | Varje vy har samma ordning: rubrik → ingress som säger vad vyn gör → fält med ledtext till vänster och hjälptext till höger → primärknapp följd av Avbryt → resultat. Primärknappen heter som operationen (Registrera transaktion, Skapa budgetpost), och alla ändringar sparas med "Spara ändringen". Ett lyckat anrop ger alltid en grön ruta "Klart – …", ett fel alltid en röd ruta "Fel – …" på samma plats överst. Felmeddelanden har alltid formen *vad som var fel* + *vad du kan göra*. Radknappar öppnar alltid en vy med förifyllda fält. Kontotyperna behandlas lika (K3): samma vyer, knappar och listor för Lönekonto, Sparkonto, Kreditkort och Buffertkonto, och en ny kontotyp syns automatiskt via `GET /kontotyper`. |
 | Konsekvent look and feel | En sidlayout för alla vyer: sidhuvud med statusrad, fast sidomeny, meddelanderuta, innehåll och hjälppanel. Samma ord som direktivet överallt. Samma format för belopp (`−1 300 kr`), datum (ÅÅÅÅ-MM-DD), månader (ÅÅÅÅ-MM) och kategorier (stor första bokstav). Samma färgbetydelser: grönt för klart, rött för fel och för knappar som tar bort eller avslutar, och färg står aldrig ensam utan med orden "Klart"/"Fel". Bekräftelser ser likadana ut och har Avbryt förvalt. Bara lokala resurser och systemtypsnitt, så sidan ser likadan ut utan internet. Varje fält har en kopplad ledtext och felrutan läses upp av skärmläsare. |
 
 ## 6. Designrundor
@@ -575,6 +599,7 @@ Programmet fortsätter efter varje fel och menyn går att använda (avsnitt 2).
 | 3 | Uppdatera till version 1.3 efter PO:s ändring av design.md till version 1.7 under Lab 3: räkneexemplet ligger i data/hushallExempel.txt och öppnas med `POST /oppna` och `{ exempel: true }`, Spara skriver alltid data/hushall.txt, och avsnitt 4.4 saknade text för tre serversvar. | Designer-AI ställde sju frågor. PO beslutade: (1) E-F2 behålls även för räkneexemplet och avvikelsen förs in i avsnitt 7. (2) {filnamn} i B-OPPNA är den fil som knappen läser. (3) E-S3 ger status 400. (4) Texterna i E-S2 och E-S3 ändras inte; en mening under tabellen i 4.4 förklarar att de inte visas i Webbvy. (5) Huvudets F1 får tillägget om räkneexemplet. (6) Den avklippta raden för runda 2 avslutas med en notering. (7) T-START-TOM nämner räkneexemplet. | Version 1.3: knappen [Öppna räkneexemplet] med hjälptext (T-EXEMPEL) och nytt flöde för räkneexemplet i 3.14, B-OPPNA gäller båda knapparna. Förtydligande i 3.13 att Spara alltid skriver data/hushall.txt. Båda valen i tabellen i avsnitt 3. Knapp, hjälptext och kvittens i 4.2 och 4.3. E-S2, E-S3 och E-S4 i 4.4. Avvikelse om räkneexemplet i avsnitt 7. |
 | 4 | Uppdatera till version 1.4: belopp skrivs utan plustecken. Huvudet sade i F5 att belopp får ha ett plus- eller minustecken, men servern (tolkaHeltal, design.md avsnitt 7) godtar bara ett valfritt minustecken följt av siffror, så "+300" ger E-T2. | Granskad och godkänd av PO 2026-11-26. Rundans nummer rättades från 5 till 4 på PO:s begäran; inga andra ändringar. | Version 1.4: F5 i huvudet säger "ett eventuellt minustecken". Inga inmatningsexempel med plustecken fanns i avsnitt 3 och 4. Visningen ändras inte: positiva belopp och avvikelser visas fortfarande med plustecken. Avvikelse om F5 i avsnitt 7. |
 | 5 | Uppdatera till version 1.5 efter implementationen av Webbvy (backlog-post #21): dokumentera de avvikelser som kodagenten rapporterade och PO har godtagit (AK6.4). | Granskad och godkänd av PO 2026-11-26 utan ändringar. Avvikelserna stämmer med Webbvy, kontrollerat i de manuella testfallen T42–T46. | Version 1.5: nio avvikelser i avsnitt 7 (kontouppgifter via `GET /konton/{konto}`, kontonamnen "." och "..", E-S2 vid tomt kontonamn eller nr, E-S4 i Webbvy, Konto behålls i 3.5, T-KONTO-TOMT i 3.5, [Visa] i 3.0, "Vald budgetpost" döljs, menyvalet Konton). Hänvisning till avvikelsen om E-S2 i meningen under tabellen i 4.4. |
+| 6 | Uppdatera till version 1.6 efter ändringsbegäran ÄB1 (K10) och design.md version 1.8: (a) kontotypen Buffertkonto med högst två uttag per kalendermånad (E-K9), (b) månadssammanställningen sorterad på andel, (c) kostnadstyp fast/rörlig på transaktioner och summarader för fasta och rörliga utgifter. | PO besvarade designerns sex frågor 2026-12-03: (1) E-T8 behålls (inte E-T5). (2) I 3.5 får Kostnadstyp förvalet (behåll nuvarande), som skickas utan kostnadstyp; [Välj] fyller i transaktionens värde. (3) Fast och rörlig är hårdkodade i Webbvy och visas med gemener. (4) Kvittenserna för Registrera och Ändra transaktion i 4.3 nämner kostnadstypen. (5) Buffertkonto läggs till i raden Inlärning i avsnitt 5. (6) De extra tabellraderna i avsnitt 3 och 4.2 behålls. | Version 1.6: Buffertkonto i typlistan i 3.1. Fältet Kostnadstyp i 3.4 och 3.5 och kolumnen Kostnadstyp i 3.5 och 3.6. Ny ordning och summaraderna Fasta utgifter och Rörliga utgifter i 3.12, inte vid tom månad. T-SAMM-FORKLARING, ledtexter och hjälptexter i 4.2. E-K9 och E-T8 i 4.4. Raderna för 3.4, 3.5, 3.6 och 3.12 i tabellen i avsnitt 3. "Stämmer med design.md version 1.8." i huvudet. |
 
 ## 7. Avvikelser vid implementation (fylls i under Lab 3)
 
