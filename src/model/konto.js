@@ -62,8 +62,10 @@ export class Konto {
   }
 
   // Lägger t sist om kontotypen tillåter det nya saldot (K3). Annars false och kontot oförändrat.
+  // t skickas med så att kontotypen kan pröva fler regler (Buffertkonto, ÄB1 a); ett RegelFel från
+  // tillaten kastas vidare innan kontot ändras.
   laggTillTransaktion(t) {
-    if (!this.tillaten(t.belopp, this.saldo() + t.belopp)) {
+    if (!this.tillaten(t.belopp, this.saldo() + t.belopp, t)) {
       return false;
     }
     this.#transaktioner.push(t);
@@ -76,13 +78,14 @@ export class Konto {
   }
 
   // Ersätter transaktion nr (räknat från 1) med t om nr finns och kontotypen tillåter det nya saldot.
+  // Kontotypen får t och nr, så att regeln prövas på läget efter ändringen (beställarbeslut 7).
   ersattTransaktion(nr, t) {
     if (!Number.isInteger(nr) || nr < 1 || nr > this.#transaktioner.length) {
       return false;
     }
     const gammal = this.#transaktioner[nr - 1];
     const nyttSaldo = this.saldo() - gammal.belopp + t.belopp;
-    if (!this.tillaten(t.belopp, nyttSaldo)) {
+    if (!this.tillaten(t.belopp, nyttSaldo, t, nr)) {
       return false;
     }
     this.#transaktioner[nr - 1] = t;
@@ -126,9 +129,11 @@ export class Konto {
     return this.laggTillTransaktion(t) ? t : null;
   }
 
-  // Abstrakt: om kontotypen godtar en transaktion med belopp som ger nyttSaldo.
-  tillaten(belopp, nyttSaldo) {
-    throw new Error(`${this.constructor.name} implementerar inte tillaten(belopp, nyttSaldo).`);
+  // Abstrakt: om kontotypen godtar en transaktion med belopp som ger nyttSaldo. t (transaktionen) och
+  // ersattNr (numret på transaktionen som t ersätter) anges vid ny och ändrad transaktion, inte vid
+  // Kontotyper.skapa och Hushall.andraKonto. Kontotyper utan fler regler ignorerar dem.
+  tillaten(belopp, nyttSaldo, t, ersattNr) {
+    throw new Error(`${this.constructor.name} implementerar inte tillaten(belopp, nyttSaldo, t, ersattNr).`);
   }
 
   // Abstrakt: räntesats per månad.

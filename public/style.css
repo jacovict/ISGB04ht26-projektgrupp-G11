@@ -346,6 +346,18 @@ td button + button {
   margin: 0;
 }
 
+/* Summaraderna Fasta utgifter och Rörliga utgifter under sammanställningen (3.12). */
+.summarader {
+  display: grid;
+  grid-template-columns: 11rem 8rem;
+  gap: 0.25rem 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.summarader dd {
+  margin: 0;
+}
+
 .forklaring p {
   margin: 0.15rem 0;
   color: var(--dampad);

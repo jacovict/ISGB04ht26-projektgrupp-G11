@@ -6,6 +6,7 @@ import { formateraBelopp } from './kategori.js';
 import { Lonekonto } from './lonekonto.js';
 import { Sparkonto } from './sparkonto.js';
 import { Kreditkort } from './kreditkort.js';
+import { Buffertkonto } from './buffertkonto.js';
 
 // Hemlig nyckel: bara hamta() kan anropa konstruktorn.
 const hemligNyckel = Symbol('Kontotyper');
@@ -22,6 +23,7 @@ export class Kontotyper {
       ['Lönekonto', Lonekonto],
       ['Sparkonto', Sparkonto],
       ['Kreditkort', Kreditkort],
+      ['Buffertkonto', Buffertkonto],
     ]);
   }
 

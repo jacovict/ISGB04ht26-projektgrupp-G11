@@ -1,4 +1,4 @@
-// Webbvy (view) – K6, enligt docs/design-extern.md version 1.4 och API-tabellen i docs/design.md avsnitt 3.
+// Webbvy (view) – K6, enligt docs/design-extern.md version 1.6 och API-tabellen i docs/design.md avsnitt 3.
 // Webbvy visar det servern levererar och skickar formulärens värden oförändrade som text (AK6.3).
 // Den kontrollerar inga format, belopp, datum, statusar eller kontotyper, ändrar inte listornas
 // ordning och avgör inte vilka operationer som är tillåtna: servern nekar och Webbvy visar meddelandet.
@@ -347,6 +347,7 @@ export function visaBudgetposter(poster) {
 }
 
 // Raderna i transaktionstabellerna (3.5 och 3.6), i kontots ordning. Insättningar visas med plustecken.
+// Kostnadstypen visas som servern ger den (fast eller rörlig).
 function fyllTransaktioner(kropp, transaktioner, knapptext, vidKlick) {
   kropp.replaceChildren();
   for (const t of transaktioner) {
@@ -356,6 +357,7 @@ function fyllTransaktioner(kropp, transaktioner, knapptext, vidKlick) {
     nyCell(rad, `${medTecken(visaTal(t.belopp))} kr`, 'tal');
     nyCell(rad, t.kategori);
     nyCell(rad, t.beskrivning);
+    nyCell(rad, t.kostnadstyp);
     nyCell(rad, '').append(nyKnapp(knapptext, () => vidKlick(t)));
     kropp.append(rad);
   }
@@ -442,7 +444,7 @@ function visaAndraTransaktionKonto(konto) {
   hamta('atPanelSaldo').textContent = `Saldo: ${visaBelopp(konto.saldo)}`;
 }
 
-// [Välj] fyller i fälten med transaktionens nuvarande värden.
+// [Välj] fyller i fälten med transaktionens nuvarande värden, även kostnadstypen (fast eller rörlig).
 function valjTransaktion(t) {
   const f = hamta('formAndraTransaktion').elements;
   f.nr.value = String(t.nr);
@@ -450,6 +452,7 @@ function valjTransaktion(t) {
   f.belopp.value = String(t.belopp);
   f.kategori.value = t.kategori;
   f.beskrivning.value = t.beskrivning;
+  f.kostnadstyp.value = t.kostnadstyp;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -520,8 +523,11 @@ async function visaValtKontoI36() {
 // 3.12 Månadssammanställning
 // ---------------------------------------------------------------------------------------------
 
-// Raderna i serverns ordning; Plac är radens nummer i listan. Andel och budget "–" visas oförändrade.
-export function visaSammanstallning(rader, manad) {
+// sammanstallning = { rader, fasta, rorliga } från servern. Raderna i serverns ordning; Plac är radens
+// nummer i listan. Andel och budget "–" visas oförändrade. Summaraderna visar serverns fasta och
+// rorliga i beloppsformatet. Tom sammanställning: T-SAMM-TOM och inga summarader (AK4.2).
+export function visaSammanstallning(sammanstallning, manad) {
+  const { rader, fasta, rorliga } = sammanstallning;
   const tom = rader.length === 0;
   hamta('smResultat').hidden = tom;
   hamta('smTom').hidden = !tom;
@@ -542,6 +548,8 @@ export function visaSammanstallning(rader, manad) {
     nyCell(tr, rad.andel, 'tal');
     kropp.append(tr);
   });
+  hamta('smFasta').textContent = visaBelopp(fasta);
+  hamta('smRorliga').textContent = visaBelopp(rorliga);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -600,7 +608,8 @@ function kopplaFormular() {
     await uppdateraListor();
   });
 
-  // 3.4 Registrera transaktion (Konto behålls efter lyckad registrering)
+  // 3.4 Registrera transaktion (Konto behålls efter lyckad registrering; Kostnadstyp går tillbaka till
+  // det förvalda rörlig när formuläret töms). Kostnadstypen skickas oförändrad.
   narSkickas('formRegistreraTransaktion', async (f, sektion) => {
     const namn = f.konto.value;
     const t = await anropa('POST', `${kontoAdress(namn)}/transaktioner`, {
@@ -608,31 +617,39 @@ function kopplaFormular() {
       kategori: f.kategori.value,
       belopp: f.belopp.value,
       beskrivning: f.beskrivning.value,
+      kostnadstyp: f.kostnadstyp.value,
     });
     const konto = await anropa('GET', kontoAdress(namn));
     aterstall(sektion);
     f.konto.value = namn;
     visaRegistreraPanel(konto);
     klart(
-      `Transaktionen är registrerad på kontot "${konto.namn}": ${visaBelopp(t.belopp)}, ${t.kategori}, ${t.datum}. Nytt saldo: ${visaBelopp(konto.saldo)}.`
+      `Transaktionen är registrerad på kontot "${konto.namn}": ${visaBelopp(t.belopp)}, ${t.kategori}, ${t.kostnadstyp}, ${t.datum}. Nytt saldo: ${visaBelopp(konto.saldo)}.`
     );
     await uppdateraListor();
   });
 
-  // 3.5 Ändra transaktion (Konto behålls så att listan syns)
+  // 3.5 Ändra transaktion (Konto behålls så att listan syns). Med "(behåll nuvarande)" valt skickas
+  // anropet utan fältet kostnadstyp, så att servern behåller transaktionens nuvarande (design-extern 3.5).
   narSkickas('formAndraTransaktion', async (f, sektion) => {
     const namn = f.konto.value;
-    const t = await anropa('PUT', `${kontoAdress(namn)}/transaktioner/${encodeURIComponent(f.nr.value)}`, {
+    const data = {
       datum: f.datum.value,
       kategori: f.kategori.value,
       belopp: f.belopp.value,
       beskrivning: f.beskrivning.value,
-    });
+    };
+    if (f.kostnadstyp.value !== '') {
+      data.kostnadstyp = f.kostnadstyp.value;
+    }
+    const t = await anropa('PUT', `${kontoAdress(namn)}/transaktioner/${encodeURIComponent(f.nr.value)}`, data);
     const konto = await anropa('GET', kontoAdress(namn));
     aterstall(sektion);
     f.konto.value = namn;
     visaAndraTransaktionKonto(konto);
-    klart(`Transaktion nr ${t.nr} på kontot "${konto.namn}" är ändrad. Nytt saldo: ${visaBelopp(konto.saldo)}.`);
+    klart(
+      `Transaktion nr ${t.nr} på kontot "${konto.namn}" är ändrad. Kostnadstyp: ${t.kostnadstyp}. Nytt saldo: ${visaBelopp(konto.saldo)}.`
+    );
     await uppdateraListor();
   });
 
@@ -804,6 +821,12 @@ function kopplaNavigering() {
       });
     }
   }
+
+  // 3.5: när Nr ändras för hand gäller inte längre kostnadstypen från [Välj]; rullistan går tillbaka
+  // till "(behåll nuvarande)". [Välj] sätter Nr i koden, vilket inte ger någon input-händelse.
+  hamta('atNr').addEventListener('input', () => {
+    hamta('atKostnadstyp').value = '';
+  });
 
   document.addEventListener('keydown', (handelse) => {
     if (stangBekraftelse !== null) {

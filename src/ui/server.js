@@ -57,6 +57,7 @@ function transaktionJson(t, nr) {
     kategori: visningsnamn(t.kategori),
     belopp: t.belopp,
     beskrivning: t.beskrivning,
+    kostnadstyp: t.kostnadstyp,
   };
 }
 
@@ -225,16 +226,25 @@ export class Server {
 
   // --- Transaktioner och ränta ---
 
+  // kostnadstyp skickas oförändrad; saknas fältet blir den undefined och modellen ger "rörlig" (ÄB1 c).
   registreraTransaktion(req, res) {
-    const { datum, kategori, belopp, beskrivning } = req.data;
-    const t = this.#hushall.registreraTransaktion(req.params[0], datum, kategori, belopp, beskrivning);
+    const { datum, kategori, belopp, beskrivning, kostnadstyp } = req.data;
+    const t = this.#hushall.registreraTransaktion(
+      req.params[0],
+      datum,
+      kategori,
+      belopp,
+      beskrivning,
+      kostnadstyp
+    );
     this.#andrat(res, transaktionPaKonto(this.#hushall.hittaKonto(req.params[0]), t));
   }
 
+  // kostnadstyp skickas oförändrad; saknas fältet behåller modellen transaktionens nuvarande (beslut 10).
   andraTransaktion(req, res) {
-    const { datum, kategori, belopp, beskrivning } = req.data;
+    const { datum, kategori, belopp, beskrivning, kostnadstyp } = req.data;
     const [kontonamn, nr] = req.params;
-    const t = this.#hushall.andraTransaktion(kontonamn, nr, datum, kategori, belopp, beskrivning);
+    const t = this.#hushall.andraTransaktion(kontonamn, nr, datum, kategori, belopp, beskrivning, kostnadstyp);
     this.#andrat(res, transaktionPaKonto(this.#hushall.hittaKonto(kontonamn), t));
   }
 
@@ -279,6 +289,7 @@ export class Server {
 
   // --- Sammanställning, kategorier och status ---
 
+  // Skickar { rader, fasta, rorliga } från logic oförändrat (ÄB1 b–c).
   visaSammanstallning(req, res) {
     svaraJson(res, 200, manadssammanstallning(this.#hushall, req.query.get('manad')));
   }

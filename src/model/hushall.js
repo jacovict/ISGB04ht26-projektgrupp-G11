@@ -75,10 +75,11 @@ export class Hushall {
     return konto;
   }
 
-  // Registrerar en ny transaktion sist på kontot (AK1.3, K3).
-  registreraTransaktion(kontonamn, datum, kategori, belopp, beskrivning) {
+  // Registrerar en ny transaktion sist på kontot (AK1.3, K3). Kostnadstypen är "fast" eller "rörlig",
+  // standard "rörlig" (ÄB1 c, beställarbeslut 10); ett ogiltigt värde ger ValideringsFel (E-T8).
+  registreraTransaktion(kontonamn, datum, kategori, belopp, beskrivning, kostnadstyp = 'rörlig') {
     const konto = this.hittaKonto(kontonamn);
-    const t = new Transaktion(datum, belopp, kategori, beskrivning);
+    const t = new Transaktion(datum, belopp, kategori, beskrivning, kostnadstyp);
     if (!konto.laggTillTransaktion(t)) {
       throw this.#saldoFel(konto, konto.saldo() + t.belopp);
     }
@@ -89,7 +90,8 @@ export class Hushall {
   // ingen roll (beställarbeslut 3); K1-reglerna och kontotypens regel gäller.
   // nr får komma som tal eller text (tolkaHeltal); ett nummer som inte går att tolka eller inte
   // finns ger SaknasFel (E-T7) med värdet som det skickades in.
-  andraTransaktion(kontonamn, nr, datum, kategori, belopp, beskrivning) {
+  // Utelämnad kostnadstyp behåller transaktionens nuvarande (beställarbeslut 10).
+  andraTransaktion(kontonamn, nr, datum, kategori, belopp, beskrivning, kostnadstyp) {
     const konto = this.hittaKonto(kontonamn);
     const transaktioner = konto.hamtaTransaktioner();
     const nummer = tolkaHeltal(nr);
@@ -98,7 +100,8 @@ export class Hushall {
         `Kontot "${konto.namn}" har ingen transaktion med nummer ${nr ?? ''}. Välj en transaktion i listan.`
       );
     }
-    const t = new Transaktion(datum, belopp, kategori, beskrivning);
+    const typ = kostnadstyp === undefined ? transaktioner[nummer - 1].kostnadstyp : kostnadstyp;
+    const t = new Transaktion(datum, belopp, kategori, beskrivning, typ);
     if (!konto.ersattTransaktion(nummer, t)) {
       throw this.#saldoFel(konto, konto.saldo() - transaktioner[nummer - 1].belopp + t.belopp);
     }

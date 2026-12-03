@@ -1,5 +1,5 @@
 // Tester för K5 Filformat och fil (AK5.1–AK5.5) och beställarbeslut 6,
-// testfall T24–T28, T33 och T34 i docs/testprotokoll.docx.
+// testfall T24–T28, T33 och T34 i docs/testprotokoll.docx (T24 ändrad i ÄB1: kostnadstyp, filformat version 2).
 // Radnummer räknas från 1 (versionsraden). Ändringar görs i en kopia av EXEMPEL.
 // Inget test skriver till data/hushall.txt eller data/hushallExempel.txt; T24 använder data/test-rundresa.txt.
 //
@@ -50,12 +50,12 @@ const EXEMPEL = [
   'Kort;2026-11-30;-300;Hälsa;Apotek',
 ].join('\n');
 
-// Direktivets facit för räkneexemplet i 2026-11 (AK4.1), samma som i T19.
+// Direktivets facit för räkneexemplet i 2026-11 (AK4.1), samma som i T19 (sorterat enligt ÄB1, AK10.b).
 const FACIT = [
   { kategori: 'Mat', budget: 3000, utfall: 3300, avvikelse: 300, andel: '110,0 %' },
-  { kategori: 'Hälsa', budget: STRECK, utfall: 300, avvikelse: 300, andel: STRECK },
   { kategori: 'Boende', budget: 6500, utfall: 6500, avvikelse: 0, andel: '100,0 %' },
   { kategori: 'Nöje', budget: 500, utfall: 0, avvikelse: -500, andel: '0,0 %' },
+  { kategori: 'Hälsa', budget: STRECK, utfall: 300, avvikelse: 300, andel: STRECK },
 ];
 
 // Kopia av EXEMPEL där rad nr (räknat från 1) är utbytt mot text.
@@ -133,6 +133,7 @@ function kontonSomData(hushall) {
         belopp: t.belopp,
         kategori: t.kategori,
         beskrivning: t.beskrivning,
+        kostnadstyp: t.kostnadstyp,
       })),
     }))
     .sort((a, b) => a.namn.localeCompare(b.namn, 'sv'));
@@ -153,6 +154,10 @@ test('AK5.1 T24: rundresa ger samma data', (t) => {
   });
 
   const a = byggRakneexemplet();
+  a.andraTransaktion('Lön', 2, '2026-11-03', 'Boende', -6500, 'Hyra', 'fast');
+  // Förutsättning: hyran är fast i A, annars prövar rundresan inte kostnadstypen.
+  assert.equal(a.hittaKonto('Lön').hamtaTransaktioner()[1].kostnadstyp, 'fast');
+
   sparaFil(a, testfil);
   const b = lasFil(testfil);
 
@@ -189,7 +194,11 @@ test('AK5.5 T28: exempelfilen kan öppnas', () => {
   assert.equal(hushall.hamtaKonton().length, 3);
   assert.equal(hushall.hamtaBudgetposter().length, 5);
   assert.equal(antalTransaktioner(hushall), 8);
-  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-11'), FACIT);
+  assert.deepStrictEqual(manadssammanstallning(hushall, '2026-11'), {
+    rader: FACIT,
+    fasta: 0,
+    rorliga: 10100,
+  });
 });
 
 test('Beslut6 T33: transaktion med annat skiftläge i filen hamnar på rätt konto', () => {
