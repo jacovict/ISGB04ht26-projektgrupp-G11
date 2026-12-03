@@ -8,7 +8,7 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <!-- Webbvy (view) – K6. Vyerna och texterna följer docs/design-extern.md version 1.4.
+  <!-- Webbvy (view) – K6. Vyerna och texterna följer docs/design-extern.md version 1.6.
        Sidan visar bara det servern levererar och skickar inmatningen oförändrad (AK6.3). -->
 
   <header class="sidhuvud">
@@ -202,6 +202,14 @@
               <input type="text" id="rtBeskrivning" name="beskrivning">
               <span class="hjalp">Valfri text, t.ex. Storhandling.</span>
             </div>
+            <div class="falt">
+              <label for="rtKostnadstyp">Kostnadstyp</label>
+              <select id="rtKostnadstyp" name="kostnadstyp">
+                <option value="fast">fast</option>
+                <option value="rörlig" selected>rörlig</option>
+              </select>
+              <span class="hjalp">Fast för t.ex. hyra, rörlig för t.ex. mat. Förvalt: rörlig.</span>
+            </div>
             <p class="knappar">
               <button type="submit" class="primar">Registrera transaktion</button>
               <button type="button" class="avbryt">Avbryt</button>
@@ -231,7 +239,7 @@
             </div>
             <div id="atLista" data-aterstall hidden>
               <table id="atTabell">
-                <thead><tr><th>Nr</th><th>Datum</th><th class="tal">Belopp</th><th>Kategori</th><th>Beskrivning</th><th></th></tr></thead>
+                <thead><tr><th>Nr</th><th>Datum</th><th class="tal">Belopp</th><th>Kategori</th><th>Beskrivning</th><th>Kostnadstyp</th><th></th></tr></thead>
                 <tbody></tbody>
               </table>
               <p id="atTom" hidden>Kontot har inga transaktioner än.</p>
@@ -257,6 +265,16 @@
             <div class="falt">
               <label for="atBeskrivning">Beskrivning</label>
               <input type="text" id="atBeskrivning" name="beskrivning">
+            </div>
+            <div class="falt">
+              <label for="atKostnadstyp">Kostnadstyp</label>
+              <!-- "(behåll nuvarande)" skickas utan kostnadstyp, så att transaktionens nuvarande behålls. -->
+              <select id="atKostnadstyp" name="kostnadstyp">
+                <option value="" selected>(behåll nuvarande)</option>
+                <option value="fast">fast</option>
+                <option value="rörlig">rörlig</option>
+              </select>
+              <span class="hjalp">Fast för t.ex. hyra, rörlig för t.ex. mat.</span>
             </div>
             <p class="knappar">
               <button type="submit" class="primar">Spara ändringen</button>
@@ -290,7 +308,7 @@
             <dt>Saldo</dt><dd id="vkSaldo"></dd>
           </dl>
           <table id="vkTabell">
-            <thead><tr><th>Nr</th><th>Datum</th><th class="tal">Belopp</th><th>Kategori</th><th>Beskrivning</th><th></th></tr></thead>
+            <thead><tr><th>Nr</th><th>Datum</th><th class="tal">Belopp</th><th>Kategori</th><th>Beskrivning</th><th>Kostnadstyp</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
           <p id="vkTom" hidden>Kontot har inga transaktioner än.</p>
@@ -462,12 +480,19 @@
             <thead><tr><th class="tal">Plac</th><th>Kategori</th><th class="tal">Budget</th><th class="tal">Utfall</th><th class="tal">Avvikelse</th><th class="tal">Andel</th></tr></thead>
             <tbody></tbody>
           </table>
+          <!-- Summaraderna (ÄB1 c): fasta och rorliga från servern, utan Plac. -->
+          <dl class="summarader">
+            <dt>Fasta utgifter</dt><dd id="smFasta" class="tal"></dd>
+            <dt>Rörliga utgifter</dt><dd id="smRorliga" class="tal"></dd>
+          </dl>
           <div class="forklaring">
             <p>Utfall = utgifter minus återbetalningar i kategorin under månaden.</p>
             <p>Avvikelse = utfall − budget. Ett positivt tal betyder att budgeten är överskriden.</p>
             <p>Andel = utfall delat med budget, i procent.</p>
             <p>Bara budgetposter med status Aktiv eller Avslutad räknas som budget.</p>
             <p>Inkomster och transaktioner i kategorin Överföring redovisas inte.</p>
+            <p>Kategorier med en budget över 0 kr kommer först, med högst andel överst; sist kommer kategorier utan budget eller med budget 0 kr, med störst utfall överst.</p>
+            <p>Fasta och rörliga utgifter är utgifter minus återbetalningar med respektive kostnadstyp under månaden, i kategorierna i tabellen.</p>
           </div>
         </div>
         <p id="smTom" data-aterstall hidden></p>

@@ -27,7 +27,7 @@ Samma klasser i text. Kodagenten kan inte läsa en bild, så det är den här ta
 
 | **Klass** | **Attribut** | **Metoder** | **Relationer (multiplicitet, arv/gränssnitt)** |
 |---|---|---|---|
-| **Webbvy** (view) | – | +visaKonton(konton: KontoJSON[]), +visaKonto(konto: KontoJSON), +visaBudgetposter(poster: BudgetpostJSON[]), +visaSammanstallning(sammanstallning: { rader: Rad[], fasta: Number, rorliga: Number }), +visaFel(fel: { fel, meddelande }), +anropa(metod: String, url: String, data): Promise | anropar Server via HTTP (fetch, JSON) |
+| **Webbvy** (view) | – | +visaKonton(konton: KontoJSON[]), +visaKonto(konto: KontoJSON), +visaBudgetposter(poster: BudgetpostJSON[]), +visaSammanstallning(sammanstallning: { rader: Rad[], fasta: Number, rorliga: Number }, manad: String), +visaFel(fel: { fel, meddelande }), +anropa(metod: String, url: String, data): Promise | anropar Server via HTTP (fetch, JSON) |
 | Server (controller) | -hushall: Hushall | +start(port: Number), +laggTillKonto(req, res), +registreraTransaktion(req, res), +visaSammanstallning(req, res), +oppna(req, res) … | 1 –– 1 Hushall |
 | Hushall | -konton: Konto[]<br>-budgetposter: Budgetpost[] | +laggTillKonto(k: Konto<br>),<br>+taBortKonto(namn: String<br>),<br>+hamtaKonton() : Konto[],<br>+hamtaKategorier(): String[],<br>+andraKonto(namn: String, nyttNamn: String, nyttIngaendeSaldo: Number),<br>+registreraTransaktion(<br>kontonamn: String,<br>datum: String,<br>kategori: String,<br>belopp: Number,<br>beskrivning: String,<br>kostnadstyp: String = "rörlig"),<br>+andraTransaktion(kontonamn: String, nr: Number, datum: String, kategori: String, belopp: Number, beskrivning: String, kostnadstyp?: String): Transaktion<br>+skapaBudgetpost(kategori: String, manad: String, belopp: Number): Budgetpost,<br>+hamtaBudgetposter(): Budgetpost[],<br>+beraknaRanta(kontonamn: String, manad: String): Transaktion \| null,<br>+hittaKonto(namn: String) : Konto,<br>+hittaBudgetpost(kategori: String, manad: String) : Budgetpost | Hushall 1 —— 0..\* Konto<br>Hushall 1 —— 0..\* Budgetpost |
 | Budgetpost | -kategori: String<br>-manad: String<br>-belopp: Number<br>-status: Status | +aktiveraBudgetpost(),<br>+avslutaBudgetpost(),<br>+nyttBelopp(nytt: number<br>) | 0..\* –– 1 Status |
@@ -257,7 +257,7 @@ FÖR VARJE konto I hushall.hamtaKonton()
 
 FÖR VARJE transaktion I konto.hamtaTransaktioner()
 
-OM transaktionen är från rätt månad OCH dess kategori finns bland raderna DÅ
+OM transaktionen är från rätt månad OCH kategorin inte är "Överföring" OCH dess kategori finns bland raderna DÅ
 
 OM transaktion.kostnadstyp = "fast" DÅ fasta ← fasta − transaktion.belopp
 
@@ -393,6 +393,7 @@ Kort;2026-11-30;-300;Hälsa;Apotek
 | 2026-12-03 | Transaktion får kostnadstyp ("fast" eller "rörlig", jämförs utan hänsyn till skiftläge, lagras med gemener). Standard vid registrering är rörlig; vid ändring behålls nuvarande kostnadstyp om ingen anges. Ogiltigt värde ger ValideringsFel. Gäller alla kontotyper. | ÄB1 c och beställarbeslut 10. Ett anrop som inte skickar fältet ska inte nollställa en fast transaktion. | model/transaktion.js, model/hushall.js, ui/server.js, public/ |
 | 2026-12-03 | Filformat version 2: HUSHALL;2 och kostnadstyp som sjätte fält i [TRANSAKTIONER]. Version 1 läses med kostnadstyp rörlig; skrivHushall skriver alltid version 2; data/hushallExempel.txt förblir version 1. | ÄB1 c och AK10.c. | storage/filformat.js |
 | 2026-12-03 | En månad utan transaktioner och budgetposter visas som en helt tom sammanställning: manadssammanstallning returnerar rader = [], fasta = 0 och rorliga = 0, och Webbvy visar T-SAMM-TOM utan summarader. | AK4.2 kräver en tom sammanställning; ÄB1 säger att sammanställningen avslutas med summarader. PO:s beslut: AK4.2 gäller för en tom månad. | logic/manadssammanstallning.js, public/ |
+| 2026-12-03 | Steg 5 utesluter Överföring på samma sätt som steg 1, även om kategorin har en budgetpost och därför finns bland raderna. Webbvy.visaSammanstallning får även manad (för rubriken och T-SAMM-TOM). | Fas 2c och 2e i #11: villkoret stod i texten under steg 5 men inte i pseudokoden, och klasstabellen saknade parametern manad. PO godkände 2026-12-03. | logic/manadssammanstallning.js, public/app.js |
 # När designen är klar: textversion för kodagenten
 
 | **Det här steget gör TPL åt er – men bara omvandlingen, inte innehållet.**<br>1. Klistra in eller ladda upp det här dokumentet hos TPL med uppdraget: ”Här är vår design. Gör om den till markdown ordagrant: samma rubriker, tabeller och formuleringar. Lägg inte till, ta inte bort och förbättra ingenting. Skriv [bild] där klassdiagrammets bild står. Svara bara med markdown-texten.”<br>2. Spara svaret som docs/design.md (ny fil i VS Code, klistra in, spara).<br>3. Läs textversionen mot det här dokumentet. Stämmer något inte: rätta i design.md eller be om en ny omvandling.<br>4. Committa båda filerna och notera omvandlingen i AI-loggen.<br>5. När designen ändras: ändra först här i Word-filen och gör sedan om steg 1–4. |
