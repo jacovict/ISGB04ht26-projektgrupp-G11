@@ -1,4 +1,4 @@
-// Transaktion – K1. Konstruktorn kontrollerar fälten, så en Transaktion är alltid giltig.
+// Transaktion – K1, K10 (kostnadstyp). Konstruktorn kontrollerar fälten, så en Transaktion är alltid giltig.
 
 import { ValideringsFel } from './fel.js';
 import { kontrolleraKategori, tolkaHeltal } from './kategori.js';
@@ -41,17 +41,30 @@ function kontrolleraBelopp(belopp) {
   return tal;
 }
 
+// Kontrollerar att kostnadstypen är "fast" eller "rörlig" utan hänsyn till skiftläge och omgivande
+// blanksteg (ÄB1 c, beställarbeslut 10). Returnerar den med gemener; annars ValideringsFel (E-T8)
+// med värdet som det skickades in.
+export function kontrolleraKostnadstyp(varde) {
+  const text = String(varde ?? '').trim().toLowerCase();
+  if (text !== 'fast' && text !== 'rörlig') {
+    throw new ValideringsFel(`Kostnadstypen "${varde ?? ''}" finns inte. Välj fast eller rörlig.`);
+  }
+  return text;
+}
+
 export class Transaktion {
   #datum;
   #belopp;
   #kategori;
   #beskrivning;
+  #kostnadstyp;
 
-  constructor(datum, belopp, kategori, beskrivning = '') {
+  constructor(datum, belopp, kategori, beskrivning = '', kostnadstyp = 'rörlig') {
     this.#datum = kontrolleraDatum(datum);
     this.#belopp = kontrolleraBelopp(belopp);
     this.#kategori = kontrolleraKategori(kategori);
     this.#beskrivning = String(beskrivning ?? '');
+    this.#kostnadstyp = kontrolleraKostnadstyp(kostnadstyp);
   }
 
   get datum() {
@@ -68,5 +81,10 @@ export class Transaktion {
 
   get beskrivning() {
     return this.#beskrivning;
+  }
+
+  // "fast" eller "rörlig", med gemener.
+  get kostnadstyp() {
+    return this.#kostnadstyp;
   }
 }
