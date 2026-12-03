@@ -14,16 +14,25 @@ import {
   StatusFel,
 } from '../model/fel.js';
 
-const VERSIONSRAD = 'HUSHALL;1';
+// Versionsraden: version 1 (Lab 2) och version 2 (ÄB1 c, kostnadstyp) kan läsas; version 2 skrivs.
+const VERSION_1 = 'HUSHALL;1';
+const VERSION_2 = 'HUSHALL;2';
 const KONTON = '[KONTON]';
 const BUDGETPOSTER = '[BUDGETPOSTER]';
 const TRANSAKTIONER = '[TRANSAKTIONER]';
 
-// Antal fält per rad i varje sektion.
+// Antal fält per rad i varje sektion och filversion. Bara [TRANSAKTIONER] skiljer sig mellan versionerna.
 const ANTAL_FALT = {
-  [KONTON]: 3, // namn;kontotyp;ingående saldo
-  [BUDGETPOSTER]: 4, // kategori;månad;belopp;status
-  [TRANSAKTIONER]: 5, // konto;datum;belopp;kategori;beskrivning
+  [VERSION_1]: {
+    [KONTON]: 3, // namn;kontotyp;ingående saldo
+    [BUDGETPOSTER]: 4, // kategori;månad;belopp;status
+    [TRANSAKTIONER]: 5, // konto;datum;belopp;kategori;beskrivning
+  },
+  [VERSION_2]: {
+    [KONTON]: 3,
+    [BUDGETPOSTER]: 4,
+    [TRANSAKTIONER]: 6, // konto;datum;belopp;kategori;beskrivning;kostnadstyp
+  },
 };
 
 // Ett belopp i filen är ett eventuellt minustecken följt av siffror (AK5.3), så "500kr" nekas.
@@ -40,9 +49,11 @@ export function lasHushall(text) {
   // BOM i början av filen tas bort; både \n och \r\n godtas.
   const rader = String(text ?? '').replace(/^﻿/, '').split(/\r?\n/);
 
-  if (rader[0] !== VERSIONSRAD) {
-    throw radfel(1, 'första raden ska vara HUSHALL;1.');
+  const version = rader[0];
+  if (version !== VERSION_1 && version !== VERSION_2) {
+    throw radfel(1, 'första raden ska vara HUSHALL;1 eller HUSHALL;2.');
   }
+  const antalFalt = ANTAL_FALT[version];
 
   const hushall = new Hushall();
   let sektion = null;
@@ -57,7 +68,7 @@ export function lasHushall(text) {
     }
 
     if (arSektionsrad(rad)) {
-      if (!(rad in ANTAL_FALT)) {
+      if (!(rad in antalFalt)) {
         throw radfel(nr, `okänd sektion "${rad}".`);
       }
       sektion = rad;
@@ -69,7 +80,7 @@ export function lasHushall(text) {
     }
 
     const falt = delaRad(rad);
-    const vantat = ANTAL_FALT[sektion];
+    const vantat = antalFalt[sektion];
     if (falt.length !== vantat) {
       throw radfel(nr, `fel antal fält (${falt.length}, ska vara ${vantat}).`);
     }
@@ -129,9 +140,10 @@ function lasBudgetpost(hushall, [kategori, manad, beloppstext, status], nr) {
   }
 }
 
-// Transaktion: konto;datum;belopp;kategori;beskrivning. Kontot söks utan hänsyn till skiftläge
-// (beställarbeslut 6); finns det inte i filen ges AK5.2-felet.
-function lasTransaktion(hushall, [kontonamn, datum, beloppstext, kategori, beskrivning], nr) {
+// Transaktion: konto;datum;belopp;kategori;beskrivning, i version 2 även ;kostnadstyp. Kontot söks utan
+// hänsyn till skiftläge (beställarbeslut 6); finns det inte i filen ges AK5.2-felet. I version 1 saknas
+// kostnadstyp (undefined), så modellen ger "rörlig"; ett ogiltigt värde i version 2 ger modellens E-T8.
+function lasTransaktion(hushall, [kontonamn, datum, beloppstext, kategori, beskrivning, kostnadstyp], nr) {
   let konto;
   try {
     konto = hushall.hittaKonto(kontonamn);
@@ -142,7 +154,7 @@ function lasTransaktion(hushall, [kontonamn, datum, beloppstext, kategori, beskr
     throw fel;
   }
   const belopp = lasBelopp(beloppstext, nr);
-  hushall.registreraTransaktion(konto.namn, datum, kategori, belopp, beskrivning);
+  hushall.registreraTransaktion(konto.namn, datum, kategori, belopp, beskrivning, kostnadstyp);
 }
 
 // Ett beloppsfält ska vara ett heltal (AK5.3).
@@ -187,10 +199,10 @@ function radfel(nr, orsak) {
 // ---------- Skriva ----------
 
 // Skriver hushållet som text enligt avsnitt 6, som lasHushall läser tillbaka till samma data (AK5.1).
-// Versionsraden, sedan konton, budgetposter och transaktioner konto för konto i kontots ordning.
-// Radslut \n och inga tomma rader.
+// Versionsraden (alltid version 2), sedan konton, budgetposter och transaktioner konto för konto i
+// kontots ordning, med kostnadstypen som sjätte fält. Radslut \n och inga tomma rader.
 export function skrivHushall(hushall) {
-  const rader = [VERSIONSRAD, KONTON];
+  const rader = [VERSION_2, KONTON];
   const konton = hushall.hamtaKonton();
 
   for (const konto of konton) {
@@ -206,7 +218,14 @@ export function skrivHushall(hushall) {
   for (const konto of konton) {
     for (const t of konto.hamtaTransaktioner()) {
       rader.push(
-        [skydda(konto.namn), t.datum, t.belopp, skydda(t.kategori), skydda(t.beskrivning)].join(';')
+        [
+          skydda(konto.namn),
+          t.datum,
+          t.belopp,
+          skydda(t.kategori),
+          skydda(t.beskrivning),
+          t.kostnadstyp,
+        ].join(';')
       );
     }
   }
