@@ -1,6 +1,6 @@
 # Extern designspecifikation – Hushållsbudgeten (G11)
 
-Version 1.7, 2026-12-04. Lab 2 del C, uppdaterad i Lab 3 (designrunda 7, ÄB1). Framtagen av designer-AI (Claude) på uppdrag från TPL; granskad och godkänd av produktägaren 2026-12-03, PO. Underlag för K6 (AK6.4).
+Version 1.7, 2026-12-04. Lab 2 del C, uppdaterad i Lab 3 (designrunda 7, ÄB1). Framtagen av designer-AI (Claude) på uppdrag från TPL; granskad och godkänd av produktägaren 2026-12-04, PO. Underlag för K6 (AK6.4).
 
 > **PO:s svar på designerns frågor F1–F7 (2026-11-22) är inarbetade:** samma fil används alltid (utom räkneexemplet, se 3.14 och avsnitt 7) (F1). Servern håller reda på osparade ändringar (F2). Kontotypernas regler visas bara i felmeddelanden (F3). Servern ger kategorierna (F4). Belopp skrivs med bara siffror och ett eventuellt minustecken, utan mellanslag (F5). Menyn är den fasta sidomenyn, och kassören stannar i vyn efter ett fel (F6). Ett nytt ingående saldo som ger ett otillåtet saldo nekas (F7).
 >
